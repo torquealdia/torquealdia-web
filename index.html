@@ -72,6 +72,28 @@ footer .fila{justify-content:center;margin:16px 0}
 [hidden]{display:none!important}
 .franja.f2{background:#fff;color:#14253a;border-top:2px solid #ffffff2e}
 .card .desc{font-size:.85rem;color:#52606f;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.card h3{overflow-wrap:anywhere}
+.card .btn{margin-top:auto}
+@media(max-width:560px){
+ header .w{min-height:46px}.marca{font-size:1.2rem}
+ .rejilla{grid-template-columns:1fr;gap:12px}
+ .card{display:grid;grid-template-columns:36% 1fr;align-items:stretch}
+ .card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;align-self:start}
+ .filtros{flex-direction:column;gap:8px}
+ .card div{padding:10px 12px;gap:4px;min-width:0}
+ .card small{font-size:.75rem}
+ .card h3{font-size:1.05rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .card p{font-size:.82rem;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .card .desc{display:none}
+ .card .cod{font-size:.75rem}
+ .precio{font-size:1.05rem}.oferta{font-size:.8rem}
+ .card .btn{padding:9px 6px;font-size:.85rem;margin-top:6px}
+ .badge{font-size:.7rem;padding:3px 8px;top:6px;left:6px}.badge.ultima{top:6px}
+ .franja{font-size:.85rem}.hero h1{font-size:clamp(2.2rem,11vw,3rem)}
+ section{padding:36px 0}
+}
+.flota{display:none!important}
 .oferta{display:block;font-size:.85rem;color:#2e7d32;font-weight:700}
 </style>
 </head>
@@ -94,7 +116,7 @@ footer .fila{justify-content:center;margin:16px 0}
 <p id="cuenta" class="nota"></p>
 <div class="rejilla" id="rejilla"></div>
 <button id="vermas" class="btn b2" type="button" hidden>Ver más</button>
-<div id="caido" class="nota" hidden style="padding:28px 16px;text-align:center;font-weight:700"><p>Catálogo no disponible por el momento.</p><p><a class="btn" target="_blank" rel="noopener" id="caidowa" href="#">Escríbenos por WhatsApp</a></p></div>
+<div id="caido" class="nota" hidden style="padding:28px 16px;text-align:center;font-weight:700"><p>Catálogo no disponible por el momento.</p><p><a class="btn" target="wa_torque" id="caidowa" href="#">Escríbenos por WhatsApp</a></p></div>
 <p id="vacio" hidden>No aparece en el catálogo. <a href="#pedir">Escríbenos aquí</a> con los datos de tu vehículo.</p>
 </div></section>
 
@@ -129,7 +151,7 @@ footer .fila{justify-content:center;margin:16px 0}
 <a class="btn b2" href="https://www.facebook.com/profile.php?id=61597205489696" target="_blank" rel="noopener">Facebook</a>
 <a class="btn b2" href="https://www.tiktok.com/@torquealdia" target="_blank" rel="noopener">TikTok</a>
 </div><p>© 2026 Torque al Día</p></div></footer>
-<a class="btn flota" id="flota" target="_blank" rel="noopener">WhatsApp</a>
+<a class="btn flota" id="flota" target="wa_torque">WhatsApp</a>
 <script>
 const TEL="584242794666";
 const LOGO="img/logo.jpg";
@@ -175,7 +197,7 @@ function pintar(){
  $("cuenta").textContent=P.length?(L.length===P.length?L.length+" producto"+(L.length==1?"":"s"):"Mostrando "+Math.min(shown,L.length)+" de "+L.length):"";
  $("vermas").hidden=L.length<=shown;
  const V=L.slice(0,shown);
- $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><small>${esc(p.marca)}</small><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="_blank" rel="noopener" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
+ $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><small>${esc(p.marca)}</small><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
  $("vacio").hidden=L.length>0||!P.length;
 }
 async function cargar(){
@@ -214,9 +236,10 @@ $("porwa").onclick=()=>{
  F.email.required=false;const ok=F.reportValidity();F.email.required=true;
  if(!ok)return;
  const d=Object.fromEntries(new FormData(F));
- window.open(wa(`Hola Torque al Día, soy ${d.nombre}. ${d.consulta}.\n${d.tipo}: ${d.vehiculo||"sin indicar"}\n${d.mensaje}`),"_blank");
+ window.open(wa(`Hola Torque al Día, soy ${d.nombre}. ${d.consulta}.\n${d.tipo}: ${d.vehiculo||"sin indicar"}\n${d.mensaje}`),"wa_torque");
 };
 $("flota").href=wa("Hola Torque al Día, quiero hacer una consulta.");
+if("IntersectionObserver" in window){new IntersectionObserver(e=>{$("flota").classList.toggle("oculto",e[0].isIntersecting)},{threshold:0}).observe($("rejilla"))}
 cargar();
 </script>
 </body>
