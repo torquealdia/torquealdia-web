@@ -96,6 +96,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .card h3{font-size:1.05rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  .card p{font-size:.82rem;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .card .desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.78rem;line-height:1.3}
+ .card .desc.abierta{display:block;-webkit-line-clamp:unset;overflow:visible}
+ .card .verdesc{background:none;border:0;padding:0;margin:0;align-self:flex-start;font:700 .78rem Barlow,sans-serif;color:var(--azul,#2b6cb0);text-decoration:underline;cursor:pointer}
  .card .cod{font-size:.75rem}
  .precio{font-size:1.05rem}.oferta{font-size:.8rem}
  .card .btn{padding:9px 6px;font-size:.85rem;margin-top:6px}
@@ -208,8 +210,24 @@ function pintar(){
  $("vermas").hidden=L.length<=shown;
  const V=L.slice(0,shown);
  $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><small>${esc(p.marca)}</small><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
+ ajustarDesc();
  $("vacio").hidden=L.length>0||!P.length;
 }
+function ajustarDesc(){
+ document.querySelectorAll("#rejilla .card .desc").forEach(d=>{
+  const ya=d.nextElementSibling&&d.nextElementSibling.classList.contains("verdesc");
+  if(ya)return;
+  const c=d.cloneNode(true);c.classList.add("abierta");c.style.cssText="position:absolute;visibility:hidden;width:"+d.clientWidth+"px";d.parentNode.appendChild(c);const full=c.getBoundingClientRect().height;c.remove();const cut=d.getBoundingClientRect().height;
+  if(full>cut+2){
+   const b=document.createElement("button");b.type="button";b.className="verdesc";b.textContent="Ver más";
+   b.addEventListener("click",()=>{const a=d.classList.toggle("abierta");b.textContent=a?"Ver menos":"Ver más"});
+   d.after(b);
+  }
+ });
+}
+if(document.fonts){document.fonts.ready.then(()=>ajustarDesc());document.fonts.addEventListener("loadingdone",()=>ajustarDesc())}
+window.addEventListener("load",()=>ajustarDesc());
+window.addEventListener("resize",()=>ajustarDesc());
 async function cargar(){
  const demo=false;
  const usar=t=>{const T=csv(t),H=T[0].map(x=>norm(x).trim());
