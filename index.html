@@ -86,6 +86,8 @@ footer .fila{justify-content:center;margin:16px 0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .card h3{overflow-wrap:anywhere}
 .card .btn{margin-top:auto}
+.tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card .fitag{background:#eef1f5;border:1px solid var(--plata);color:var(--noche);font-size:.66rem;font-weight:700;letter-spacing:.5px;padding:2px 6px;border-radius:4px;line-height:1.35}
 @media(max-width:560px){
  header .w{min-height:46px}.marca{font-size:1.2rem}
  .rejilla{grid-template-columns:1fr;gap:12px}
@@ -102,6 +104,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .card .cod{font-size:.75rem}
  .precio{font-size:1.05rem}.oferta{font-size:.8rem}
  .card .btn{padding:9px 6px;font-size:.85rem;margin-top:6px}
+ .tags{gap:4px}
+ .card .fitag{font-size:.6rem;padding:1px 5px}
  .badge{font-size:.7rem;padding:3px 8px;top:6px;left:6px}.badge.ultima{top:6px}
  .franja{font-size:.85rem}.hero h1{font-size:clamp(2.2rem,11vw,3rem)}
  section{padding:36px 0}
@@ -205,6 +209,7 @@ function precioHTML(p){
  const of=parseFloat(String(p.oferta_divisas||"").replace(",","."));const oferta=!isNaN(of)&&of>0?of:d;
  return`<span class="precio">Bs ${bs.toLocaleString("es-VE",{maximumFractionDigits:0})}</span><small class="oferta">Oferta en divisas: ${f$(oferta)}</small>`;
 }
+const esFiat=p=>/\b(fiat|palio|siena|forza|uno)\b/.test(norm(p.vehiculo||""));
 let P=[];
 const PAGE=12;let shown=PAGE;
 function pintar(){
@@ -213,7 +218,7 @@ function pintar(){
  $("cuenta").textContent=P.length?(L.length===P.length?L.length+" producto"+(L.length==1?"":"s"):"Mostrando "+Math.min(shown,L.length)+" de "+L.length):"";
  $("vermas").hidden=L.length<=shown;
  const V=L.slice(0,shown);
- $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><small>${esc(p.marca)}</small><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
+ $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><span class="tags"><small>${esc(p.marca)}</small>${esFiat(p)?'<small class="fitag">FIAT</small>':''}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
  ajustarDesc();
  $("vacio").hidden=L.length>0||!P.length;
 }
