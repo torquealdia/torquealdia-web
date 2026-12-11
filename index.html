@@ -107,6 +107,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .tags{gap:4px}
  .card .fitag{font-size:.6rem;padding:1px 5px}
  .badge{font-size:.7rem;padding:3px 8px;top:6px;left:6px}.badge.ultima{top:6px}
+ .card .badge{position:static;top:auto;left:auto;align-self:flex-start}
  .franja{font-size:.85rem}.hero h1{font-size:clamp(2.2rem,11vw,3rem)}
  section{padding:36px 0}
 }
@@ -218,7 +219,7 @@ function pintar(){
  $("cuenta").textContent=P.length?(L.length===P.length?L.length+" producto"+(L.length==1?"":"s"):"Mostrando "+Math.min(shown,L.length)+" de "+L.length):"";
  $("vermas").hidden=L.length<=shown;
  const V=L.slice(0,shown);
- $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}">${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div><span class="tags"><small>${esc(p.marca)}</small>${esFiat(p)?'<small class="fitag">FIAT</small>':''}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
+ $("rejilla").innerHTML=V.map(p=>`<article class="card${p.ok?"":" agotado"}"><img src="${esc(foto(p.foto))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.src=LOGO"><div>${norm(p.ultima||"")=="si"?'<span class="badge ultima">¡Última unidad!</span>':""}<span class="tags"><small>${esc(p.marca)}</small>${esFiat(p)?'<small class="fitag">FIAT</small>':''}</span><h3>${esc(p.nombre)}</h3><p>${esc(p.vehiculo)}</p>${p.descripcion?`<p class="desc">${esc(p.descripcion)}</p>`:""}${p.codigo?`<span class="cod">Código: ${esc(p.codigo)}</span>`:""}${precioHTML(p)}<a class="btn${p.ok?"":" off"}" target="wa_torque" href="${wa("Hola Torque al Día, me interesa: "+p.nombre+(p.codigo?" ("+p.codigo+")":"")+". Mi vehículo es: ")}">${p.ok?"Pedir por WhatsApp":"No disponible"}</a></div></article>`).join("");
  ajustarDesc();
  $("vacio").hidden=L.length>0||!P.length;
 }
